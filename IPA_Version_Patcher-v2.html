@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Ctext x='64' y='58' font-family='sans-serif' font-size='32' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EIPA%3C/text%3E%3Ctext x='64' y='92' font-family='sans-serif' font-size='22' fill='%23bfdbfe' text-anchor='middle'%3E15.0%3C/text%3E%3C/svg%3E">
+<title>IPA改版本</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 20px;
+    margin: 0 0 6px 0;
+    color: var(--text);
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .drop-zone {
+    border: 2px dashed #93c5fd;
+    background: #eff6ff;
+    border-radius: 12px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .drop-zone:active, .drop-zone.dragover {
+    background: #dbeafe;
+    border-color: var(--primary);
+  }
+  .drop-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .drop-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .drop-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .file-badge {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 13px;
+    word-break: break-all;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+  label.title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--primary);
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+  }
+  .checkbox-text {
+    font-size: 14px;
+  }
+  .checkbox-desc {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .btn:not(:disabled):active {
+    background: var(--primary-hover);
+  }
+  .progress-wrap {
+    display: none;
+    margin-top: 14px;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--success);
+    transition: width 0.2s;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+  .log-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .log-ok { color: #34d399; }
+  .log-warn { color: #fbbf24; }
+  .log-err { color: #f87171; }
+  .log-info { color: #60a5fa; }
+  .footer-tip {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>IPA 最低系统版本修改工具</h1>
+    <p>纯本地离线处理 · 支持二进制/XML Plist · 零重新压缩极速打包</p>
+  </div>
+
+  <div class="card">
+    <div class="drop-zone" id="dropZone">
+      <span class="drop-icon">📦</span>
+      <div class="drop-title">点击选择或拖入砸壳 IPA 文件</div>
+      <div class="drop-sub">支持 .ipa、.zip 以及微信接收重命名后的 .bin 文件</div>
+      <input type="file" id="fileInput" accept=".ipa,.zip,.bin,application/octet-stream,application/zip,application/x-ios-app" style="display:none">
+    </div>
+    <div class="file-badge" id="fileBadge"></div>
+  </div>
+
+  <div class="card">
+    <div class="form-group">
+      <label class="title" for="targetVer">目标最低系统版本 (MinimumOSVersion)</label>
+      <input type="text" id="targetVer" value="15.0" placeholder="例如: 15.0">
+    </div>
+
+    <div class="form-group">
+      <label class="checkbox-row">
+        <input type="checkbox" id="removePlugins">
+        <div class="checkbox-text">
+          移除 PlugIns 扩展目录（默认不勾选）
+          <span class="checkbox-desc">默认会自动修改所有扩展的 MinimumOSVersion；若遇扩展签名报错可勾选剔除</span>
+        </div>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="removeWatch">
+        <div class="checkbox-text">
+          移除 Watch 手表端组件（默认不勾选）
+          <span class="checkbox-desc">可防止 Apple Watch 扩展引发安装报错，同时减小安装包体积</span>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="btn" id="processBtn" disabled>请先选择 IPA 文件</button>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">准备就绪</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="title">运行日志</label>
+    <div class="log-box" id="logBox">等待导入文件...</div>
+  </div>
+
+  <div class="footer-tip">
+    提示：在手机浏览器点右上角菜单 →「添加到主屏幕」即可生成桌面图标。<br>
+    安装新 IPA 后，请记得前往 Bootstrap → App List 重新打开应用开关。
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 纯原生零依赖 ZIP 引擎 (支持原样保留未修改条目的压缩流，极速低内存)
+ * ============================================================================
+ */
+class FastZipEditor {
+  constructor(arrayBuffer) {
+    this.buf = arrayBuffer;
+    this.u8 = new Uint8Array(arrayBuffer);
+    this.view = new DataView(arrayBuffer);
+    this.entries = [];
+  }
+
+  parse() {
+    let eocdOffset = -1;
+    const minOffset = Math.max(0, this.u8.length - 65557);
+    for (let i = this.u8.length - 22; i >= minOffset; i--) {
+      if (this.view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) {
+      throw new Error("无效的 ZIP / IPA 文件格式（未找到中央目录结束标记）");
+    }
+
+    const totalEntries = this.view.getUint16(eocdOffset + 10, true);
+    const cdSize = this.view.getUint32(eocdOffset + 12, true);
+    const cdOffset = this.view.getUint32(eocdOffset + 16, true);
+
+    if (totalEntries === 0xFFFF || cdOffset === 0xFFFFFFFF) {
+      throw new Error("暂不支持 ZIP64 格式（单个文件超过 4GB）");
+    }
+
+    const decoder = new TextDecoder("utf-8");
+    let ptr = cdOffset;
+    for (let i = 0; i < totalEntries; i++) {
+      if (this.view.getUint32(ptr, true) !== 0x02014b50) {
+        throw new Error("中央目录结构损坏");
+      }
+      const versionMadeBy = this.view.getUint16(ptr + 4, true);
+      const versionNeeded = this.view.getUint16(ptr + 6, true);
+      const flags = this.view.getUint16(ptr + 8, true);
+      const method = this.view.getUint16(ptr + 10, true);
+      const modTime = this.view.getUint16(ptr + 12, true);
+      const modDate = this.view.getUint16(ptr + 14, true);
+      const crc32 = this.view.getUint32(ptr + 16, true);
+      const compSize = this.view.getUint32(ptr + 20, true);
+      const uncompSize = this.view.getUint32(ptr + 24, true);
+      const nameLen = this.view.getUint16(ptr + 28, true);
+      const extraLen = this.view.getUint16(ptr + 30, true);
+      const commentLen = this.view.getUint16(ptr + 32, true);
+      const diskNum = this.view.getUint16(ptr + 34, true);
+      const intAttr = this.view.getUint16(ptr + 36, true);
+      const extAttr = this.view.getUint32(ptr + 38, true);
+      const localHeaderOffset = this.view.getUint32(ptr + 42, true);
+
+      const nameBytes = this.u8.subarray(ptr + 46, ptr + 46 + nameLen);
+      const fileName = decoder.decode(nameBytes);
+      const cdExtra = this.u8.subarray(ptr + 46 + nameLen, ptr + 46 + nameLen + extraLen);
+      const comment = this.u8.subarray(ptr + 46 + nameLen + extraLen, ptr + 46 + nameLen + extraLen + commentLen);
+
+      if (this.view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+        throw new Error("本地文件头损坏: " + fileName);
+      }
+      const lNameLen = this.view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = this.view.getUint16(localHeaderOffset + 28, true);
+      const localExtra = this.u8.subarray(localHeaderOffset + 30 + lNameLen, localHeaderOffset + 30 + lNameLen + lExtraLen);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const compressedData = this.u8.subarray(dataStart, dataStart + compSize);
+
+      this.entries.push({
+        fileName,
+        nameBytes,
+        versionMadeBy,
+        versionNeeded,
+        flags: flags & ~0x0008,
+        method,
+        modTime,
+        modDate,
+        crc32,
+        compSize,
+        uncompSize,
+        cdExtra,
+        localExtra,
+        comment,
+        diskNum,
+        intAttr,
+        extAttr,
+        modified: false,
+        rawUncompressed: null,
+        deleted: false
+      });
+
+      this.entries[this.entries.length - 1].compressedData = compressedData;
+      ptr += 46 + nameLen + extraLen + commentLen;
+    }
+    return this.entries;
+  }
+
+  async extractEntryBytes(entry) {
+    if (entry.modified && entry.rawUncompressed) {
+      return entry.rawUncompressed;
+    }
+    if (entry.method === 0) {
+      return entry.compressedData;
+    } else if (entry.method === 8) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("当前浏览器不支持 DecompressionStream，请使用新版 Chrome / Edge 浏览器");
+      }
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      writer.write(entry.compressedData);
+      writer.close();
+      const resp = new Response(ds.readable);
+      const ab = await resp.arrayBuffer();
+      return new Uint8Array(ab);
+    } else {
+      throw new Error(`不支持的压缩算法 (${entry.method}): ${entry.fileName}`);
+    }
+  }
+
+  replaceEntryBytes(entry, newUint8Array) {
+    entry.modified = true;
+    entry.rawUncompressed = newUint8Array;
+    entry.method = 0;
+    entry.compSize = newUint8Array.length;
+    entry.uncompSize = newUint8Array.length;
+    entry.crc32 = crc32Calc(newUint8Array);
+    entry.localExtra = new Uint8Array(0);
+    entry.cdExtra = new Uint8Array(0);
+  }
+
+  buildBlob(onProgress) {
+    const activeEntries = this.entries.filter(e => !e.deleted);
+    const chunks = [];
+    const cdRecords = [];
+    let currentOffset = 0;
+
+    for (let i = 0; i < activeEntries.length; i++) {
+      const e = activeEntries[i];
+      const payload = e.modified ? e.rawUncompressed : e.compressedData;
+      const nameLen = e.nameBytes.length;
+      const lExtraLen = e.localExtra.length;
+
+      const lHeader = new Uint8Array(30 + nameLen + lExtraLen);
+      const lv = new DataView(lHeader.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, e.versionNeeded, true);
+      lv.setUint16(6, e.flags, true);
+      lv.setUint16(8, e.method, true);
+      lv.setUint16(10, e.modTime, true);
+      lv.setUint16(12, e.modDate, true);
+      lv.setUint32(14, e.crc32, true);
+      lv.setUint32(18, e.compSize, true);
+      lv.setUint32(22, e.uncompSize, true);
+      lv.setUint16(26, nameLen, true);
+      lv.setUint16(28, lExtraLen, true);
+      lHeader.set(e.nameBytes, 30);
+      if (lExtraLen > 0) lHeader.set(e.localExtra, 30 + nameLen);
+
+      chunks.push(lHeader);
+      chunks.push(payload);
+
+      const cdExtraLen = e.cdExtra.length;
+      const commentLen = e.comment.length;
+      const cdRec = new Uint8Array(46 + nameLen + cdExtraLen + commentLen);
+      const cv = new DataView(cdRec.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, e.versionMadeBy, true);
+      cv.setUint16(6, e.versionNeeded, true);
+      cv.setUint16(8, e.flags, true);
+      cv.setUint16(10, e.method, true);
+      cv.setUint16(12, e.modTime, true);
+      cv.setUint16(14, e.modDate, true);
+      cv.setUint32(16, e.crc32, true);
+      cv.setUint32(20, e.compSize, true);
+      cv.setUint32(24, e.uncompSize, true);
+      cv.setUint16(28, nameLen, true);
+      cv.setUint16(30, cdExtraLen, true);
+      cv.setUint16(32, commentLen, true);
+      cv.setUint16(34, e.diskNum, true);
+      cv.setUint16(36, e.intAttr, true);
+      cv.setUint32(38, e.extAttr, true);
+      cv.setUint32(42, currentOffset, true);
+      cdRec.set(e.nameBytes, 46);
+      if (cdExtraLen > 0) cdRec.set(e.cdExtra, 46 + nameLen);
+      if (commentLen > 0) cdRec.set(e.comment, 46 + nameLen + cdExtraLen);
+
+      cdRecords.push(cdRec);
+      currentOffset += lHeader.length + payload.length;
+    }
+
+    const cdStartOffset = currentOffset;
+    let cdTotalSize = 0;
+    for (const rec of cdRecords) {
+      chunks.push(rec);
+      cdTotalSize += rec.length;
+    }
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, activeEntries.length, true);
+    ev.setUint16(10, activeEntries.length, true);
+    ev.setUint32(12, cdTotalSize, true);
+    ev.setUint32(16, cdStartOffset, true);
+    ev.setUint16(20, 0, true);
+    chunks.push(eocd);
+
+    if (onProgress) onProgress(100);
+    return new Blob(chunks, { type: "application/octet-stream" });
+  }
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[i] = c;
+  }
+  return table;
+})();
+
+function crc32Calc(u8) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) {
+    crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+/**
+ * ============================================================================
+ * 2. 苹果 Plist 解析与精准改写引擎 (同时支持 XML Plist 与 Binary bplist00)
+ * ============================================================================
+ */
+function isBinaryPlist(u8) {
+  return u8.length >= 8 &&
+    u8[0] === 0x62 && u8[1] === 0x70 && u8[2] === 0x6C && u8[3] === 0x69 &&
+    u8[4] === 0x73 && u8[5] === 0x74 && u8[6] === 0x30 && u8[7] === 0x30;
+}
+
+function parseBinaryPlist(u8) {
+  const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const trailerOffset = u8.length - 32;
+  const offsetIntSize = u8[trailerOffset + 6];
+  const objectRefSize = u8[trailerOffset + 7];
+  const numObjects = Number(view.getBigUint64(trailerOffset + 8, false));
+  const topObject = Number(view.getBigUint64(trailerOffset + 16, false));
+  const offsetTableOffset = Number(view.getBigUint64(trailerOffset + 24, false));
+
+  function readInt(pos, size) {
+    let res = 0;
+    for (let i = 0; i < size; i++) {
+      res = (res * 256) + u8[pos + i];
+    }
+    return res;
+  }
+
+  const offsets = new Array(numObjects);
+  for (let i = 0; i < numObjects; i++) {
+    offsets[i] = readInt(offsetTableOffset + i * offsetIntSize, offsetIntSize);
+  }
+
+  const utf8Dec = new TextDecoder("utf-8");
+
+  function parseObject(objIdx) {
+    const pos = offsets[objIdx];
+    const marker = u8[pos];
+    const objType = (marker & 0xF0) >> 4;
+    let objInfo = marker & 0x0F;
+
+    if (objType === 0x0) {
+      if (objInfo === 0x0) return null;
+      if (objInfo === 0x8) return false;
+      if (objInfo === 0x9) return true;
+      return null;
+    }
+
+    let dataPos = pos + 1;
+    if (objType !== 0x1 && objType !== 0x2 && objType !== 0x3 && objInfo === 0x0F) {
+      const intMarker = u8[dataPos];
+      const intSize = 1 << (intMarker & 0x0F);
+      objInfo = readInt(dataPos + 1, intSize);
+      dataPos += 1 + intSize;
+    }
+
+    if (objType === 0x1) {
+      const byteLen = 1 << objInfo;
+      if (byteLen === 8) {
+        return Number(view.getBigInt64(dataPos, false));
+      }
+      return readInt(dataPos, byteLen);
+    }
+    if (objType === 0x2) {
+      const byteLen = 1 << objInfo;
+      if (byteLen === 4) return view.getFloat32(dataPos, false);
+      if (byteLen === 8) return view.getFloat64(dataPos, false);
+    }
+    if (objType === 0x3) {
+      return new Date((view.getFloat64(dataPos, false) + 978307200) * 1000);
+    }
+    if (objType === 0x4) {
+      return u8.slice(dataPos, dataPos + objInfo);
+    }
+    if (objType === 0x5) {
+      return utf8Dec.decode(u8.subarray(dataPos, dataPos + objInfo));
+    }
+    if (objType === 0x6) {
+      let str = "";
+      for (let i = 0; i < objInfo; i++) {
+        str += String.fromCharCode(view.getUint16(dataPos + i * 2, false));
+      }
+      return str;
+    }
+    if (objType === 0x8) {
+      return readInt(dataPos, objInfo + 1);
+    }
+    if (objType === 0xA) {
+      const arr = [];
+      for (let i = 0; i < objInfo; i++) {
+        const ref = readInt(dataPos + i * objectRefSize, objectRefSize);
+        arr.push(parseObject(ref));
+      }
+      return arr;
+    }
+    if (objType === 0xD) {
+      const dict = {};
+      for (let i = 0; i < objInfo; i++) {
+        const keyRef = readInt(dataPos + i * objectRefSize, objectRefSize);
+        const valRef = readInt(dataPos + (objInfo + i) * objectRefSize, objectRefSize);
+        const key = parseObject(keyRef);
+        dict[key] = parseObject(valRef);
+      }
+      return dict;
+    }
+    return null;
+  }
+
+  return parseObject(topObject);
+}
+
+function serializeToXmlPlist(obj) {
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function uint8ToBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function dump(val, indent) {
+    const pad = "	".repeat(indent);
+    if (val === null || val === undefined) {
+      return `${pad}<string></string>
+`;
+    }
+    if (typeof val === "boolean") {
+      return `${pad}<${val ? "true" : "false"}/>
+`;
+    }
+    if (typeof val === "number") {
+      if (Number.isInteger(val)) {
+        return `${pad}<integer>${val}</integer>
+`;
+      }
+      return `${pad}<real>${val}</real>
+`;
+    }
+    if (typeof val === "string") {
+      return `${pad}<string>${esc(val)}</string>
+`;
+    }
+    if (val instanceof Date) {
+      return `${pad}<date>${val.toISOString().replace(/\.\d{3}Z$/, "Z")}</date>
+`;
+    }
+    if (val instanceof Uint8Array) {
+      return `${pad}<data>${uint8ToBase64(val)}</data>
+`;
+    }
+    if (Array.isArray(val)) {
+      if (val.length === 0) return `${pad}<array/>
+`;
+      let out = `${pad}<array>
+`;
+      for (const item of val) {
+        out += dump(item, indent + 1);
+      }
+      out += `${pad}</array>
+`;
+      return out;
+    }
+    if (typeof val === "object") {
+      const keys = Object.keys(val);
+      if (keys.length === 0) return `${pad}<dict/>
+`;
+      let out = `${pad}<dict>
+`;
+      for (const k of keys) {
+        out += `${pad}	<key>${esc(k)}</key>
+`;
+        out += dump(val[k], indent + 1);
+      }
+      out += `${pad}</dict>
+`;
+      return out;
+    }
+    return "";
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+` +
+    `<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+` +
+    `<plist version="1.0">
+` +
+    dump(obj, 0) +
+    `</plist>
+`;
+
+  return new TextEncoder().encode(xml);
+}
+
+function compareVersions(v1, v2) {
+  const a = String(v1).split(".").map(n => parseInt(n, 10) || 0);
+  const b = String(v2).split(".").map(n => parseInt(n, 10) || 0);
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const x = a[i] || 0;
+    const y = b[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+
+/**
+ * ============================================================================
+ * 3. UI 交互与主流程控制
+ * ============================================================================
+ */
+let selectedFile = null;
+
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const fileBadge = document.getElementById("fileBadge");
+const processBtn = document.getElementById("processBtn");
+const logBox = document.getElementById("logBox");
+const progressWrap = document.getElementById("progressWrap");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+
+function log(msg, type = "") {
+  const span = document.createElement("div");
+  if (type) span.className = "log-" + type;
+  span.textContent = msg;
+  logBox.appendChild(span);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function clearLog() {
+  logBox.innerHTML = "";
+}
+
+function setProgress(pct, text) {
+  progressWrap.style.display = "block";
+  progressFill.style.width = pct + "%";
+  progressText.textContent = text;
+}
+
+dropZone.addEventListener("click", () => fileInput.click());
+dropZone.addEventListener("dragover", e => {
+  e.preventDefault();
+  dropZone.classList.add("dragover");
+});
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFileSelect(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener("change", e => {
+  if (e.target.files && e.target.files[0]) {
+    handleFileSelect(e.target.files[0]);
+  }
+});
+
+function handleFileSelect(file) {
+  selectedFile = file;
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+  fileBadge.style.display = "block";
+  fileBadge.textContent = `已选择: ${file.name} (${sizeMB} MB)`;
+  processBtn.disabled = false;
+  processBtn.textContent = "开始修改并生成新 IPA";
+  clearLog();
+  log(`文件已就绪: ${file.name} (${sizeMB} MB)`, "info");
+}
+
+processBtn.addEventListener("click", async () => {
+  if (!selectedFile) return;
+
+  const targetVer = document.getElementById("targetVer").value.trim() || "15.0";
+  const removePlugins = document.getElementById("removePlugins").checked;
+  const removeWatch = document.getElementById("removeWatch").checked;
+
+  processBtn.disabled = true;
+  clearLog();
+  const startTime = performance.now();
+
+  try {
+    setProgress(10, "正在读取文件到内存...");
+    log("1. 正在读取文件...", "info");
+    const arrayBuffer = await selectedFile.arrayBuffer();
+
+    setProgress(25, "正在解析 IPA 目录结构...");
+    log("2. 正在解析 ZIP/IPA 结构...", "info");
+    const zip = new FastZipEditor(arrayBuffer);
+    const entries = zip.parse();
+    log(`   共扫描到 ${entries.length} 个文件条目`);
+
+    let appName = "App";
+    let appVersion = "";
+    let modifiedCount = 0;
+    let deletedCount = 0;
+
+    setProgress(45, "正在扫描并修改 Info.plist...");
+    log(`3. 正在扫描 Info.plist (目标版本: ${targetVer})...`, "info");
+
+    for (const entry of entries) {
+      if (removePlugins && /^Payload\/[^/]+\.app\/PlugIns\//i.test(entry.fileName)) {
+        entry.deleted = true;
+        deletedCount++;
+        continue;
+      }
+      if (removeWatch && /^Payload\/[^/]+\.app\/Watch\//i.test(entry.fileName)) {
+        entry.deleted = true;
+        deletedCount++;
+        continue;
+      }
+
+      if (/^Payload\/[^/]+\.app\/(.*\/)?Info\.plist$/i.test(entry.fileName)) {
+        const rawBytes = await zip.extractEntryBytes(entry);
+        let plistObj = null;
+        let isBin = isBinaryPlist(rawBytes);
+
+        if (isBin) {
+          plistObj = parseBinaryPlist(rawBytes);
+        } else {
+          const xmlText = new TextDecoder("utf-8").decode(rawBytes);
+          const minMatch = xmlText.match(/<key>MinimumOSVersion<\/key>\s*<string>([^<]+)<\/string>/);
+          const nameMatch = xmlText.match(/<key>CFBundleDisplayName<\/key>\s*<string>([^<]+)<\/string>/) ||
+                            xmlText.match(/<key>CFBundleName<\/key>\s*<string>([^<]+)<\/string>/);
+          const verMatch = xmlText.match(/<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/);
+
+          const isMainPlist = /^Payload\/[^/]+\.app\/Info\.plist$/i.test(entry.fileName);
+          if (isMainPlist) {
+            if (nameMatch) appName = nameMatch[1].replace(/[\/:*?"<>|\s]/g, "");
+            if (verMatch) appVersion = verMatch[1];
+          }
+
+          if (minMatch) {
+            const oldVer = minMatch[1].trim();
+            if (compareVersions(oldVer, targetVer) > 0) {
+              const newXml = xmlText.replace(
+                /(<key>MinimumOSVersion<\/key>\s*<string>)([^<]+)(<\/string>)/,
+                `$1${targetVer}$3`
+              );
+              zip.replaceEntryBytes(entry, new TextEncoder().encode(newXml));
+              modifiedCount++;
+              log(`   [已修改 XML] ${entry.fileName}: ${oldVer} -> ${targetVer}`, "ok");
+            } else {
+              log(`   [跳过] ${entry.fileName}: 当前 ${oldVer} <= ${targetVer}`);
+            }
+          }
+          continue;
+        }
+
+        if (plistObj && typeof plistObj === "object") {
+          const isMainPlist = /^Payload\/[^/]+\.app\/Info\.plist$/i.test(entry.fileName);
+          if (isMainPlist) {
+            const rawName = plistObj.CFBundleDisplayName || plistObj.CFBundleName || "App";
+            appName = String(rawName).replace(/[\/:*?"<>|\s]/g, "");
+            appVersion = plistObj.CFBundleShortVersionString || "";
+            log(`   识别主程序: ${appName} (版本 ${appVersion || "未知"}, BundleID: ${plistObj.CFBundleIdentifier || "未知"})`, "info");
+          }
+
+          if (plistObj.MinimumOSVersion) {
+            const oldVer = String(plistObj.MinimumOSVersion).trim();
+            if (compareVersions(oldVer, targetVer) > 0) {
+              plistObj.MinimumOSVersion = String(targetVer);
+              const newXmlBytes = serializeToXmlPlist(plistObj);
+              zip.replaceEntryBytes(entry, newXmlBytes);
+              modifiedCount++;
+              log(`   [已修改 Binary] ${entry.fileName}: ${oldVer} -> ${targetVer}`, "ok");
+            } else {
+              log(`   [跳过] ${entry.fileName}: 当前 ${oldVer} <= ${targetVer}`);
+            }
+          }
+        }
+      }
+    }
+
+    if (deletedCount > 0) {
+      log(`   已剔除扩展/手表组件文件: ${deletedCount} 个`, "warn");
+    }
+
+    if (modifiedCount === 0 && deletedCount === 0) {
+      log("提示：未发现需要降级的 MinimumOSVersion 字段，但仍为您重新封装导出。", "warn");
+    }
+
+    setProgress(80, "正在封装生成新 IPA...");
+    log("4. 正在快速重新封装 IPA（保留原压缩流）...", "info");
+
+    await new Promise(r => setTimeout(r, 30));
+    const newBlob = zip.buildBlob();
+
+    const verPart = appVersion ? `_${appVersion}` : "";
+    const outFileName = `${appName}${verPart}_iOS${targetVer}.ipa`;
+
+    setProgress(100, `处理完成！正在下载 ${outFileName}`);
+    const costSec = ((performance.now() - startTime) / 1000).toFixed(2);
+    log(`全部完成！共修改 ${modifiedCount} 个 Info.plist，耗时 ${costSec} 秒。`, "ok");
+    log(`正在保存文件: ${outFileName}`, "ok");
+
+    const url = URL.createObjectURL(newBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = outFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+  } catch (err) {
+    console.error(err);
+    log(`错误: ${err.message || err}`, "err");
+    setProgress(0, "处理失败，请查看上方日志");
+  } finally {
+    processBtn.disabled = false;
+    processBtn.textContent = "重新处理 / 选择其他文件";
+  }
+});
+</script>
+</body>
+</html>
